@@ -5371,6 +5371,10 @@ window.onload = function() {
     <a class="dropdown-item" href="../clases/09_wordclouds.html">
  <span class="dropdown-text">Nubes de palabras</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../clases/10_crosstalk_kpiwidget.html">
+ <span class="dropdown-text">Crosstalk y KPIs</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item">
@@ -5461,10 +5465,16 @@ window.onload = function() {
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse) <span class="co"># para transformación</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
+<pre><code>Warning: package &#39;tidyverse&#39; was built under R version 4.5.3</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
 <pre><code>Warning: package &#39;ggplot2&#39; was built under R version 4.5.3</code></pre>
 </div>
 <div class="cell-output cell-output-stderr">
 <pre><code>Warning: package &#39;tidyr&#39; was built under R version 4.5.3</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package &#39;readr&#39; was built under R version 4.5.3</code></pre>
 </div>
 <div class="cell-output cell-output-stderr">
 <pre><code>Warning: package &#39;purrr&#39; was built under R version 4.5.3</code></pre>
@@ -5474,7 +5484,7 @@ window.onload = function() {
 </div>
 <div class="cell-output cell-output-stderr">
 <pre><code>── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
-✔ dplyr     1.2.1     ✔ readr     2.1.6
+✔ dplyr     1.2.1     ✔ readr     2.2.0
 ✔ forcats   1.0.1     ✔ stringr   1.6.0
 ✔ ggplot2   4.0.3     ✔ tibble    3.3.0
 ✔ lubridate 1.9.4     ✔ tidyr     1.3.2
@@ -5484,7 +5494,7 @@ window.onload = function() {
 ✖ dplyr::lag()    masks stats::lag()
 ℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(janitor)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(janitor)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>
 Adjuntando el paquete: &#39;janitor&#39;
@@ -5493,7 +5503,7 @@ The following objects are masked from &#39;package:stats&#39;:
 
     chisq.test, fisher.test</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(zoo) <span class="co"># Más funciones de fechas (complementa lubridate de tidyverse)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(zoo) <span class="co"># Más funciones de fechas (complementa lubridate de tidyverse)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>
 Adjuntando el paquete: &#39;zoo&#39;
@@ -5502,17 +5512,17 @@ The following objects are masked from &#39;package:base&#39;:
 
     as.Date, as.Date.numeric</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(gt) <span class="co"># Hermoseo de una tabla</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(gtExtras)</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(DataExplorer)</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;https://cdn.buenosaires.gob.ar/datosabiertos/datasets/vicejefatura-de-gobierno/legado-juegos-olimpicos-de-la-juventud-2018/programa-de-educacion-olimpica.csv&quot;</span>) <span class="sc">%&gt;%</span> </span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  janitor<span class="sc">::</span><span class="fu">clean_names</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(gt) <span class="co"># Hermoseo de una tabla</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(gtExtras)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(DataExplorer)</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;https://cdn.buenosaires.gob.ar/datosabiertos/datasets/vicejefatura-de-gobierno/legado-juegos-olimpicos-de-la-juventud-2018/programa-de-educacion-olimpica.csv&quot;</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>  janitor<span class="sc">::</span><span class="fu">clean_names</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Hay muchas formas de resumir o tener un primer paneo de los datos. La más habitual es el uso de la función <code>summary()</code></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   proyecto           detalle          nombre_establecimiento
  Length:959         Length:959         Length:959            
@@ -5550,7 +5560,7 @@ The following objects are masked from &#39;package:base&#39;:
 </div>
 <p>El paquete <code>skimr</code>es una alternativa que nos ofrece un resumen ordenado y elegante</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>skimr<span class="sc">::</span><span class="fu">skim</span>(df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>skimr<span class="sc">::</span><span class="fu">skim</span>(df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <caption>Data summary</caption>
@@ -5814,11 +5824,11 @@ The following objects are masked from &#39;package:base&#39;:
 <p><strong>Uso de <code>mutate()</code> con <code>as.factor()</code></strong></p>
 <p>Para convertir a las variables de texto en categóricas y explorar las frecuencias de sus categóras podemos hacerlo una por una con el uso combinado de <code>mutate()</code> con `as.factor()</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>df <span class="sc">%&gt;%</span> </span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">proyecto =</span> <span class="fu">as.factor</span>(proyecto),</span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>         <span class="at">nivel_modal =</span> <span class="fu">factor</span>(nivel_modal)) <span class="sc">%&gt;%</span> </span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(proyecto,nivel_modal) <span class="sc">%&gt;%</span> </span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summary</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>df <span class="sc">%&gt;%</span> </span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">proyecto =</span> <span class="fu">as.factor</span>(proyecto),</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>         <span class="at">nivel_modal =</span> <span class="fu">factor</span>(nivel_modal)) <span class="sc">%&gt;%</span> </span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(proyecto,nivel_modal) <span class="sc">%&gt;%</span> </span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summary</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>                    proyecto                  nivel_modal 
  INAUGURACION MURAL     : 13   PRIMARIA             :796  
@@ -5832,16 +5842,16 @@ The following objects are masked from &#39;package:base&#39;:
 </div>
 <p>Si tenemos muchas variables categóricas podemos ayudarnos con el uso de <code>across()</code>el cual aplica una función (en este caso <code>factor</code>) a un conjunto de columnas</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Como puedo tener muchas variables que sean categóricas creo un vector con todas ellas</span></span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>variables_categoricas <span class="ot">&lt;-</span><span class="fu">c</span>(<span class="st">&#39;proyecto&#39;</span>,<span class="st">&#39;nivel_modal&#39;</span>,<span class="st">&#39;dependencia_funcional&#39;</span>,<span class="st">&#39;tipo_establecimiento&#39;</span>)</span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>df <span class="sc">%&gt;%</span> </span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>( <span class="co"># modificar columnas con mutate()</span></span>
-<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">across</span>(<span class="fu">c</span>(variables_categoricas),factor) <span class="co"># a lo largo de las variables categóricas </span></span>
-<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">%&gt;%</span></span>
-<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="fu">all_of</span>(variables_categoricas)) <span class="sc">%&gt;%</span> </span>
-<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summary</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Como puedo tener muchas variables que sean categóricas creo un vector con todas ellas</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>variables_categoricas <span class="ot">&lt;-</span><span class="fu">c</span>(<span class="st">&#39;proyecto&#39;</span>,<span class="st">&#39;nivel_modal&#39;</span>,<span class="st">&#39;dependencia_funcional&#39;</span>,<span class="st">&#39;tipo_establecimiento&#39;</span>)</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>df <span class="sc">%&gt;%</span> </span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>( <span class="co"># modificar columnas con mutate()</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">across</span>(<span class="fu">c</span>(variables_categoricas),factor) <span class="co"># a lo largo de las variables categóricas </span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">%&gt;%</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="fu">all_of</span>(variables_categoricas)) <span class="sc">%&gt;%</span> </span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summary</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>Warning: There was 1 warning in `mutate()`.
 ℹ In argument: `across(c(variables_categoricas), factor)`.
@@ -5886,11 +5896,11 @@ See &lt;https://tidyselect.r-lib.org/reference/faq-external-vector.html&gt;.</co
 <p>Ahora podemos ver que hay algunas categorías que están escritas de manera diferente, y que efectivamente hay casos perdidos. Vamos a corregirlos</p>
 <p><strong>Corregir errores de con if_else</strong> Podemos hacerlo de manera manual</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>df <span class="sc">%&gt;%</span></span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">proyecto =</span> <span class="fu">if_else</span>(proyecto <span class="sc">==</span> <span class="st">&quot;OBRA DE TEATRO &quot;</span>,<span class="st">&quot;OBRA DE TEATRO&quot;</span>,proyecto)) <span class="sc">%&gt;%</span> </span>
-<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(proyecto) <span class="sc">%&gt;%</span> </span>
-<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>df <span class="sc">%&gt;%</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">proyecto =</span> <span class="fu">if_else</span>(proyecto <span class="sc">==</span> <span class="st">&quot;OBRA DE TEATRO &quot;</span>,<span class="st">&quot;OBRA DE TEATRO&quot;</span>,proyecto)) <span class="sc">%&gt;%</span> </span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(proyecto) <span class="sc">%&gt;%</span> </span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source type="application/json">
@@ -5902,15 +5912,15 @@ See &lt;https://tidyselect.r-lib.org/reference/faq-external-vector.html&gt;.</co
 <p>o por ej si vemos que es un error sistemático como que tienen un espacio al final podemos buscar una función que corrija de manera sistemática el error</p>
 <p>str_trim() elimina caracteres a la derecho o izquierda o en ambos al rededor de una cadena de caracteres</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>df  <span class="ot">&lt;-</span> df <span class="sc">%&gt;%</span></span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">proyecto =</span> <span class="fu">str_trim</span>(proyecto, <span class="at">side =</span> <span class="st">&quot;both&quot;</span>)  <span class="co"># elimina espacios al principio y al final</span></span>
-<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>df <span class="sc">%&gt;%</span></span>
-<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(proyecto) <span class="sc">%&gt;%</span></span>
-<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>df  <span class="ot">&lt;-</span> df <span class="sc">%&gt;%</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">proyecto =</span> <span class="fu">str_trim</span>(proyecto, <span class="at">side =</span> <span class="st">&quot;both&quot;</span>)  <span class="co"># elimina espacios al principio y al final</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>df <span class="sc">%&gt;%</span></span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(proyecto) <span class="sc">%&gt;%</span></span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source type="application/json">
@@ -5934,10 +5944,10 @@ Tip
 </div>
 <p><strong>Corregir errores de escritura con case_when()</strong></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>df <span class="sc">%&gt;%</span> </span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">nivel_modal =</span> <span class="fu">factor</span>(nivel_modal)) <span class="sc">%&gt;%</span> </span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(nivel_modal) <span class="sc">%&gt;%</span> </span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>df <span class="sc">%&gt;%</span> </span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">nivel_modal =</span> <span class="fu">factor</span>(nivel_modal)) <span class="sc">%&gt;%</span> </span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(nivel_modal) <span class="sc">%&gt;%</span> </span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source type="application/json">
@@ -5948,12 +5958,12 @@ Tip
 </div>
 <p>Chequeo que son los 0 y 1 y “”</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: analisis-perdidos-nivel-modal</span></span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>df <span class="sc">%&gt;%</span> </span>
-<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(nivel_modal <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">1</span>,<span class="st">&quot;&quot;</span>)) <span class="sc">%&gt;%</span> </span>
-<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(tipo_establecimiento,nombre_establecimiento) <span class="sc">%&gt;%</span> </span>
-<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: analisis-perdidos-nivel-modal</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>df <span class="sc">%&gt;%</span> </span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(nivel_modal <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">1</span>,<span class="st">&quot;&quot;</span>)) <span class="sc">%&gt;%</span> </span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(tipo_establecimiento,nombre_establecimiento) <span class="sc">%&gt;%</span> </span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source type="application/json">
@@ -5964,20 +5974,20 @@ Tip
 </div>
 <p>Re clasifico con diferentes criterios basados en a exploración</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> df <span class="sc">%&gt;%</span> </span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">nivel_modal =</span> <span class="fu">case_when</span>(</span>
-<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    nivel_modal <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&#39;PRIMARIA&#39;</span>,<span class="st">&#39;PRIMARIO&#39;</span>,<span class="st">&#39;PRIMARIO ESPECIAL&#39;</span>)          <span class="sc">~</span> <span class="st">&quot;PRIMARIA&quot;</span>,</span>
-<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>    nivel_modal <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&#39;PRIMARIA Y SECUNDARIA&#39;</span>, <span class="st">&#39;PRIMARIO Y SECUNDARIO&#39;</span>)   <span class="sc">~</span> <span class="st">&quot;SECUNDARIA&quot;</span>,</span>
-<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>    nivel_modal <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> tipo_establecimiento <span class="sc">==</span> <span class="st">&quot;EI (ESCUELA INFANTIL)&quot;</span>     <span class="sc">~</span> <span class="st">&quot;INICIAL&quot;</span>,</span>
-<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">str_starts</span>(<span class="st">&quot;JC&quot;</span>,tipo_establecimiento)                                 <span class="sc">~</span> <span class="st">&quot;PRIMARIA&quot;</span>,</span>
-<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>    nivel_modal <span class="sc">==</span> <span class="dv">0</span> <span class="sc">&amp;</span> tipo_establecimiento <span class="sc">==</span> <span class="st">&quot;NO CORRESPONDE&quot;</span>            <span class="sc">~</span> <span class="cn">NA_character_</span>,</span>
-<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>    <span class="cn">TRUE</span> <span class="sc">~</span> <span class="st">&quot;OTRA MODALIDAD&quot;</span>)) </span>
-<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a><span class="co"># chequeo</span></span>
-<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a>df<span class="sc">%&gt;%</span> </span>
-<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(nivel_modal,tipo_establecimiento) <span class="sc">%&gt;%</span></span>
-<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> df <span class="sc">%&gt;%</span> </span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">nivel_modal =</span> <span class="fu">case_when</span>(</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>    nivel_modal <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&#39;PRIMARIA&#39;</span>,<span class="st">&#39;PRIMARIO&#39;</span>,<span class="st">&#39;PRIMARIO ESPECIAL&#39;</span>)          <span class="sc">~</span> <span class="st">&quot;PRIMARIA&quot;</span>,</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>    nivel_modal <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&#39;PRIMARIA Y SECUNDARIA&#39;</span>, <span class="st">&#39;PRIMARIO Y SECUNDARIO&#39;</span>)   <span class="sc">~</span> <span class="st">&quot;SECUNDARIA&quot;</span>,</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>    nivel_modal <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> tipo_establecimiento <span class="sc">==</span> <span class="st">&quot;EI (ESCUELA INFANTIL)&quot;</span>     <span class="sc">~</span> <span class="st">&quot;INICIAL&quot;</span>,</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">str_starts</span>(<span class="st">&quot;JC&quot;</span>,tipo_establecimiento)                                 <span class="sc">~</span> <span class="st">&quot;PRIMARIA&quot;</span>,</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>    nivel_modal <span class="sc">==</span> <span class="dv">0</span> <span class="sc">&amp;</span> tipo_establecimiento <span class="sc">==</span> <span class="st">&quot;NO CORRESPONDE&quot;</span>            <span class="sc">~</span> <span class="cn">NA_character_</span>,</span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>    <span class="cn">TRUE</span> <span class="sc">~</span> <span class="st">&quot;OTRA MODALIDAD&quot;</span>)) </span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a><span class="co"># chequeo</span></span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a>df<span class="sc">%&gt;%</span> </span>
+<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(nivel_modal,tipo_establecimiento) <span class="sc">%&gt;%</span></span>
+<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source type="application/json">
@@ -5988,9 +5998,9 @@ Tip
 </div>
 <p>ahora las categorias van a ser solamente:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>df<span class="sc">%&gt;%</span> </span>
-<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(nivel_modal) <span class="sc">%&gt;%</span></span>
-<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>df<span class="sc">%&gt;%</span> </span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(nivel_modal) <span class="sc">%&gt;%</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source type="application/json">
@@ -6005,8 +6015,8 @@ Tip
 </blockquote>
 <p>Terminamos de estructurar las variables categóricas como tales</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> df <span class="sc">%&gt;%</span> </span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(variables_categoricas,factor))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> df <span class="sc">%&gt;%</span> </span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(variables_categoricas,factor))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="variables-fecha" class="level4">
@@ -6015,16 +6025,16 @@ Tip
 <p>31-10-16 Jan-15 11/14/2015 06-06-2018</p>
 <p>para repararlo vamos a aplicar str_detect y dplyr y lubridate</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> df <span class="sc">%&gt;%</span></span>
-<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">fecha_estandar =</span> <span class="fu">case_when</span>(</span>
-<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_detect</span>(fecha, <span class="st">&quot;^</span><span class="sc">\\</span><span class="st">d{1,2}/</span><span class="sc">\\</span><span class="st">d{1,2}/</span><span class="sc">\\</span><span class="st">d{2,4}$&quot;</span>) <span class="sc">~</span> <span class="fu">mdy</span>(fecha),      <span class="co"># 12/15/15 o 5/24/2017</span></span>
-<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_detect</span>(fecha, <span class="st">&quot;^</span><span class="sc">\\</span><span class="st">d{1,2}-</span><span class="sc">\\</span><span class="st">d{1,2}-</span><span class="sc">\\</span><span class="st">d{4}$&quot;</span>) <span class="sc">~</span> <span class="fu">dmy</span>(fecha),        <span class="co"># 6-7-2017 o 30-7-2016</span></span>
-<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_detect</span>(fecha, <span class="st">&quot;^</span><span class="sc">\\</span><span class="st">d{1,2}-</span><span class="sc">\\</span><span class="st">d{1,2}-</span><span class="sc">\\</span><span class="st">d{2}$&quot;</span>) <span class="sc">~</span> <span class="fu">dmy</span>(fecha),        <span class="co"># 31-10-16</span></span>
-<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_detect</span>(fecha, <span class="st">&quot;^[A-Za-z]{3}-</span><span class="sc">\\</span><span class="st">d{2}$&quot;</span>) <span class="sc">~</span> <span class="fu">my</span>(fecha),               <span class="co"># Jan-15</span></span>
-<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> <span class="fu">as.Date</span>(<span class="cn">NA</span>)  <span class="co"># si no matchea, lo dejamos en NA</span></span>
-<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>  ) </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> df <span class="sc">%&gt;%</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">fecha_estandar =</span> <span class="fu">case_when</span>(</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_detect</span>(fecha, <span class="st">&quot;^</span><span class="sc">\\</span><span class="st">d{1,2}/</span><span class="sc">\\</span><span class="st">d{1,2}/</span><span class="sc">\\</span><span class="st">d{2,4}$&quot;</span>) <span class="sc">~</span> <span class="fu">mdy</span>(fecha),      <span class="co"># 12/15/15 o 5/24/2017</span></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_detect</span>(fecha, <span class="st">&quot;^</span><span class="sc">\\</span><span class="st">d{1,2}-</span><span class="sc">\\</span><span class="st">d{1,2}-</span><span class="sc">\\</span><span class="st">d{4}$&quot;</span>) <span class="sc">~</span> <span class="fu">dmy</span>(fecha),        <span class="co"># 6-7-2017 o 30-7-2016</span></span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_detect</span>(fecha, <span class="st">&quot;^</span><span class="sc">\\</span><span class="st">d{1,2}-</span><span class="sc">\\</span><span class="st">d{1,2}-</span><span class="sc">\\</span><span class="st">d{2}$&quot;</span>) <span class="sc">~</span> <span class="fu">dmy</span>(fecha),        <span class="co"># 31-10-16</span></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_detect</span>(fecha, <span class="st">&quot;^[A-Za-z]{3}-</span><span class="sc">\\</span><span class="st">d{2}$&quot;</span>) <span class="sc">~</span> <span class="fu">my</span>(fecha),               <span class="co"># Jan-15</span></span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> <span class="fu">as.Date</span>(<span class="cn">NA</span>)  <span class="co"># si no matchea, lo dejamos en NA</span></span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>  ) </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>Warning: There were 4 warnings in `mutate()`.
 The first warning was:
@@ -6033,13 +6043,13 @@ Caused by warning:
 !  436 failed to parse.
 ℹ Run `dplyr::last_dplyr_warnings()` to see the 3 remaining warnings.</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>df <span class="sc">%&gt;%</span> </span>
-<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(fecha,fecha_estandar) <span class="sc">%&gt;%</span> </span>
-<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_sample</span>(<span class="at">n =</span> <span class="dv">20</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>df <span class="sc">%&gt;%</span> </span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(fecha,fecha_estandar) <span class="sc">%&gt;%</span> </span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_sample</span>(<span class="at">n =</span> <span class="dv">20</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source type="application/json">
-{"columns":[{"label":["fecha"],"name":[1],"type":["chr"],"align":["left"]},{"label":["fecha_estandar"],"name":[2],"type":["date"],"align":["right"]}],"data":[{"1":"08-07-2017","2":"2017-07-08"},{"1":"02-11-16","2":"2016-11-02"},{"1":"01-04-2017","2":"2017-04-01"},{"1":"20-04-16","2":"2016-04-20"},{"1":"Jul-15","2":"2015-07-01"},{"1":"09-05-16","2":"2016-05-09"},{"1":"14-09-16","2":"2016-09-14"},{"1":"30-11-16","2":"2016-11-30"},{"1":"13-11-2017","2":"2017-11-13"},{"1":"01-05-2017","2":"2017-05-01"},{"1":"26-10-2017","2":"2017-10-26"},{"1":"01-03-2017","2":"2017-03-01"},{"1":"May-15","2":"2015-05-01"},{"1":"06-11-2017","2":"2017-11-06"},{"1":"10/15/2015","2":"2015-10-15"},{"1":"17-10-16","2":"2016-10-17"},{"1":"17-05-16","2":"2016-05-17"},{"1":"24-08-16","2":"2016-08-24"},{"1":"20-06-16","2":"2016-06-20"},{"1":"12-04-2017","2":"2017-04-12"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+{"columns":[{"label":["fecha"],"name":[1],"type":["chr"],"align":["left"]},{"label":["fecha_estandar"],"name":[2],"type":["date"],"align":["right"]}],"data":[{"1":"6/13/2017","2":"2017-06-13"},{"1":"13-11-2017","2":"2017-11-13"},{"1":"20-09-2017","2":"2017-09-20"},{"1":"08-07-16","2":"2016-07-08"},{"1":"6-7-2017","2":"2017-07-06"},{"1":"06-11-2017","2":"2017-11-06"},{"1":"11/14/2015","2":"2015-11-14"},{"1":"01-05-2017","2":"2017-05-01"},{"1":"04-10-16","2":"2016-10-04"},{"1":"10/15/2015","2":"2015-10-15"},{"1":"09-12-2015","2":"2015-12-09"},{"1":"10-08-16","2":"2016-08-10"},{"1":"11/14/2015","2":"2015-11-14"},{"1":"Jun-15","2":"2015-06-01"},{"1":"10-03-16","2":"2016-03-10"},{"1":"13-04-16","2":"2016-04-13"},{"1":"Jul-15","2":"2015-07-01"},{"1":"25-10-2017","2":"2017-10-25"},{"1":"05-07-2017","2":"2017-07-05"},{"1":"17-08-16","2":"2016-08-17"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
   </script>
 </div>
 </div>
@@ -6050,30 +6060,30 @@ Caused by warning:
 <h3 class="anchored" data-anchor-id="creación-de-variables-auxiliares">Creación de variables auxiliares</h3>
 <p>Ahora podemos crear variables de mes y año como numero y/o como etiqueta.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> df <span class="sc">%&gt;%</span> </span>
-<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">anio =</span> <span class="fu">year</span>(fecha_estandar),</span>
-<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>         <span class="at">mes_numero =</span> <span class="fu">month</span>(fecha_estandar),</span>
-<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">mes_nombre =</span> <span class="fu">month</span>(fecha_estandar,<span class="at">label =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">anio_mes_nombre =</span> <span class="fu">as.yearmon</span>(<span class="fu">as.character</span>(fecha_estandar)))</span>
-<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>df <span class="sc">%&gt;%</span> </span>
-<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(fecha_estandar,anio,mes_numero,mes_nombre,anio_mes_nombre) <span class="sc">%&gt;%</span> </span>
-<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_sample</span>(<span class="at">n=</span><span class="dv">20</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> df <span class="sc">%&gt;%</span> </span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">anio =</span> <span class="fu">year</span>(fecha_estandar),</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>         <span class="at">mes_numero =</span> <span class="fu">month</span>(fecha_estandar),</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">mes_nombre =</span> <span class="fu">month</span>(fecha_estandar,<span class="at">label =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">anio_mes_nombre =</span> <span class="fu">as.yearmon</span>(<span class="fu">as.character</span>(fecha_estandar)))</span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>df <span class="sc">%&gt;%</span> </span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(fecha_estandar,anio,mes_numero,mes_nombre,anio_mes_nombre) <span class="sc">%&gt;%</span> </span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_sample</span>(<span class="at">n=</span><span class="dv">20</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source type="application/json">
-{"columns":[{"label":["fecha_estandar"],"name":[1],"type":["date"],"align":["right"]},{"label":["anio"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["mes_numero"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["mes_nombre"],"name":[4],"type":["ord"],"align":["right"]},{"label":["anio_mes_nombre"],"name":[5],"type":["yearmon"],"align":["right"]}],"data":[{"1":"2016-08-15","2":"2016","3":"8","4":"ago","5":"ago. 2016"},{"1":"2016-10-31","2":"2016","3":"10","4":"oct","5":"oct. 2016"},{"1":"2016-04-29","2":"2016","3":"4","4":"abr","5":"abr. 2016"},{"1":"2017-10-20","2":"2017","3":"10","4":"oct","5":"oct. 2017"},{"1":"2017-06-28","2":"2017","3":"6","4":"jun","5":"jun. 2017"},{"1":"2017-03-01","2":"2017","3":"3","4":"mar","5":"mar. 2017"},{"1":"2016-04-20","2":"2016","3":"4","4":"abr","5":"abr. 2016"},{"1":"2016-05-09","2":"2016","3":"5","4":"may","5":"may. 2016"},{"1":"2016-09-23","2":"2016","3":"9","4":"sep","5":"sep. 2016"},{"1":"2016-11-14","2":"2016","3":"11","4":"nov","5":"nov. 2016"},{"1":"2015-07-01","2":"2015","3":"7","4":"jul","5":"jul. 2015"},{"1":"2016-04-11","2":"2016","3":"4","4":"abr","5":"abr. 2016"},{"1":"2017-11-13","2":"2017","3":"11","4":"nov","5":"nov. 2017"},{"1":"2016-05-16","2":"2016","3":"5","4":"may","5":"may. 2016"},{"1":"2017-07-06","2":"2017","3":"7","4":"jul","5":"jul. 2017"},{"1":"2017-04-12","2":"2017","3":"4","4":"abr","5":"abr. 2017"},{"1":"2017-10-25","2":"2017","3":"10","4":"oct","5":"oct. 2017"},{"1":"2017-06-14","2":"2017","3":"6","4":"jun","5":"jun. 2017"},{"1":"2015-10-15","2":"2015","3":"10","4":"oct","5":"oct. 2015"},{"1":"2017-11-20","2":"2017","3":"11","4":"nov","5":"nov. 2017"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+{"columns":[{"label":["fecha_estandar"],"name":[1],"type":["date"],"align":["right"]},{"label":["anio"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["mes_numero"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["mes_nombre"],"name":[4],"type":["ord"],"align":["right"]},{"label":["anio_mes_nombre"],"name":[5],"type":["yearmon"],"align":["right"]}],"data":[{"1":"2017-05-31","2":"2017","3":"5","4":"may","5":"may. 2017"},{"1":"2016-05-27","2":"2016","3":"5","4":"may","5":"may. 2016"},{"1":"2015-10-15","2":"2015","3":"10","4":"oct","5":"oct. 2015"},{"1":"2017-11-30","2":"2017","3":"11","4":"nov","5":"nov. 2017"},{"1":"2016-11-07","2":"2016","3":"11","4":"nov","5":"nov. 2016"},{"1":"2016-06-08","2":"2016","3":"6","4":"jun","5":"jun. 2016"},{"1":"2016-06-27","2":"2016","3":"6","4":"jun","5":"jun. 2016"},{"1":"2015-07-01","2":"2015","3":"7","4":"jul","5":"jul. 2015"},{"1":"2016-09-19","2":"2016","3":"9","4":"sep","5":"sep. 2016"},{"1":"2017-05-01","2":"2017","3":"5","4":"may","5":"may. 2017"},{"1":"2017-10-04","2":"2017","3":"10","4":"oct","5":"oct. 2017"},{"1":"2015-11-14","2":"2015","3":"11","4":"nov","5":"nov. 2015"},{"1":"2017-10-18","2":"2017","3":"10","4":"oct","5":"oct. 2017"},{"1":"2018-04-04","2":"2018","3":"4","4":"abr","5":"abr. 2018"},{"1":"2017-11-23","2":"2017","3":"11","4":"nov","5":"nov. 2017"},{"1":"2017-09-29","2":"2017","3":"9","4":"sep","5":"sep. 2017"},{"1":"2016-08-17","2":"2016","3":"8","4":"ago","5":"ago. 2016"},{"1":"2015-04-12","2":"2015","3":"4","4":"abr","5":"abr. 2015"},{"1":"2017-11-16","2":"2017","3":"11","4":"nov","5":"nov. 2017"},{"1":"2015-12-09","2":"2015","3":"12","4":"dic","5":"dic. 2015"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
   </script>
 </div>
 </div>
 </div>
 <p>Y creamos una clave compuesta única por proyecto, lugar y fecha para poder identificar cada proyecto.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> df <span class="sc">%&gt;%</span> </span>
-<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">id_proyecto =</span> <span class="fu">str_c</span>(proyecto, nombre_establecimiento, fecha_estandar, <span class="at">sep =</span> <span class="st">&quot; - &quot;</span>))</span>
-<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>df <span class="sc">%&gt;%</span> <span class="fu">select</span>(id_proyecto) <span class="sc">%&gt;%</span> <span class="fu">head</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> df <span class="sc">%&gt;%</span> </span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">id_proyecto =</span> <span class="fu">str_c</span>(proyecto, nombre_establecimiento, fecha_estandar, <span class="at">sep =</span> <span class="st">&quot; - &quot;</span>))</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>df <span class="sc">%&gt;%</span> <span class="fu">select</span>(id_proyecto) <span class="sc">%&gt;%</span> <span class="fu">head</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source type="application/json">
@@ -6084,8 +6094,8 @@ Caused by warning:
 </div>
 <p>eliminamos las variables que son redundantes tras la transformación</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> df <span class="sc">%&gt;%</span> </span>
-<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>fecha,mes_ano)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> df <span class="sc">%&gt;%</span> </span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>fecha,mes_ano)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 </section>
@@ -6106,41 +6116,41 @@ Caused by warning:
 <h3 class="anchored" data-anchor-id="exploración-con-dplyr">Exploración con dplyr</h3>
 <p>¿Cuál fue el alcance de los proyectos a lo largo de los años?</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>df <span class="sc">%&gt;%</span> </span>
-<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(anio) <span class="sc">%&gt;%</span> </span>
-<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">beneficiarios =</span> <span class="fu">sum</span>(cantidad_beneficiarios,<span class="at">na.rm =</span> T),</span>
-<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>            <span class="at">instituciones =</span> <span class="fu">n_distinct</span>(nombre_establecimiento),</span>
-<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">suma_proyectos =</span> <span class="fu">n_distinct</span>(id_proyecto),</span>
-<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">alcance_proyecto =</span> <span class="fu">round</span>(beneficiarios<span class="sc">/</span> suma_proyectos),</span>
-<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>            <span class="at">alcance_promedio =</span> <span class="fu">mean</span>(alcance_proyecto),</span>
-<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>            <span class="at">alcance_mediana =</span> <span class="fu">median</span>(cantidad_beneficiarios)</span>
-<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>            ) <span class="sc">%&gt;%</span> </span>
-<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>alcance_proyecto) <span class="sc">%&gt;%</span> </span>
-<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">gt</span>() <span class="sc">%&gt;%</span> </span>
-<span id="cb33-12"><a href="#cb33-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_header</span>(<span class="at">title =</span> <span class="st">&quot;Alcance del Programa de Educación Olímpica 2018&quot;</span>) <span class="sc">%&gt;%</span> </span>
-<span id="cb33-13"><a href="#cb33-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cols_label</span>(<span class="at">anio =</span> <span class="st">&quot;Año&quot;</span>,</span>
-<span id="cb33-14"><a href="#cb33-14" aria-hidden="true" tabindex="-1"></a>             <span class="at">suma_proyectos =</span> <span class="st">&quot;Proyectos&quot;</span>,</span>
-<span id="cb33-15"><a href="#cb33-15" aria-hidden="true" tabindex="-1"></a>             <span class="at">beneficiarios =</span> <span class="st">&quot;Beneficiarios&quot;</span>,</span>
-<span id="cb33-16"><a href="#cb33-16" aria-hidden="true" tabindex="-1"></a>             <span class="at">instituciones =</span> <span class="st">&quot;Instituciones&quot;</span>,</span>
-<span id="cb33-17"><a href="#cb33-17" aria-hidden="true" tabindex="-1"></a>             <span class="at">alcance_promedio =</span> <span class="st">&quot;Promedio&quot;</span>,</span>
-<span id="cb33-18"><a href="#cb33-18" aria-hidden="true" tabindex="-1"></a>             <span class="at">alcance_mediana =</span> <span class="st">&quot;Mediana&quot;</span>) <span class="sc">%&gt;%</span> </span>
-<span id="cb33-19"><a href="#cb33-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_spanner</span>(<span class="at">label =</span> <span class="st">&quot;Alcance&quot;</span>, <span class="at">columns =</span> <span class="fu">starts_with</span>(<span class="st">&quot;alcance&quot;</span>)) <span class="sc">%&gt;%</span> </span>
-<span id="cb33-20"><a href="#cb33-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_footnote</span>(<span class="st">&quot;Fuente: Datos abiertos Gobierno de la Ciudad de Buenos Aires&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>df <span class="sc">%&gt;%</span> </span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(anio) <span class="sc">%&gt;%</span> </span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">beneficiarios =</span> <span class="fu">sum</span>(cantidad_beneficiarios,<span class="at">na.rm =</span> T),</span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>            <span class="at">instituciones =</span> <span class="fu">n_distinct</span>(nombre_establecimiento),</span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">suma_proyectos =</span> <span class="fu">n_distinct</span>(id_proyecto),</span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">alcance_proyecto =</span> <span class="fu">round</span>(beneficiarios<span class="sc">/</span> suma_proyectos),</span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a>            <span class="at">alcance_promedio =</span> <span class="fu">mean</span>(alcance_proyecto),</span>
+<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a>            <span class="at">alcance_mediana =</span> <span class="fu">median</span>(cantidad_beneficiarios)</span>
+<span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a>            ) <span class="sc">%&gt;%</span> </span>
+<span id="cb35-10"><a href="#cb35-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>alcance_proyecto) <span class="sc">%&gt;%</span> </span>
+<span id="cb35-11"><a href="#cb35-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">gt</span>() <span class="sc">%&gt;%</span> </span>
+<span id="cb35-12"><a href="#cb35-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_header</span>(<span class="at">title =</span> <span class="st">&quot;Alcance del Programa de Educación Olímpica 2018&quot;</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb35-13"><a href="#cb35-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cols_label</span>(<span class="at">anio =</span> <span class="st">&quot;Año&quot;</span>,</span>
+<span id="cb35-14"><a href="#cb35-14" aria-hidden="true" tabindex="-1"></a>             <span class="at">suma_proyectos =</span> <span class="st">&quot;Proyectos&quot;</span>,</span>
+<span id="cb35-15"><a href="#cb35-15" aria-hidden="true" tabindex="-1"></a>             <span class="at">beneficiarios =</span> <span class="st">&quot;Beneficiarios&quot;</span>,</span>
+<span id="cb35-16"><a href="#cb35-16" aria-hidden="true" tabindex="-1"></a>             <span class="at">instituciones =</span> <span class="st">&quot;Instituciones&quot;</span>,</span>
+<span id="cb35-17"><a href="#cb35-17" aria-hidden="true" tabindex="-1"></a>             <span class="at">alcance_promedio =</span> <span class="st">&quot;Promedio&quot;</span>,</span>
+<span id="cb35-18"><a href="#cb35-18" aria-hidden="true" tabindex="-1"></a>             <span class="at">alcance_mediana =</span> <span class="st">&quot;Mediana&quot;</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb35-19"><a href="#cb35-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_spanner</span>(<span class="at">label =</span> <span class="st">&quot;Alcance&quot;</span>, <span class="at">columns =</span> <span class="fu">starts_with</span>(<span class="st">&quot;alcance&quot;</span>)) <span class="sc">%&gt;%</span> </span>
+<span id="cb35-20"><a href="#cb35-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_footnote</span>(<span class="st">&quot;Fuente: Datos abiertos Gobierno de la Ciudad de Buenos Aires&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<div id="jyjxlzjymw" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#jyjxlzjymw table {
+<div id="uyhqsswfqw" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#uyhqsswfqw table {
 font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 -webkit-font-smoothing: antialiased;
 -moz-osx-font-smoothing: grayscale;
 }
-#jyjxlzjymw thead, #jyjxlzjymw tbody, #jyjxlzjymw tfoot, #jyjxlzjymw tr, #jyjxlzjymw td, #jyjxlzjymw th {
+#uyhqsswfqw thead, #uyhqsswfqw tbody, #uyhqsswfqw tfoot, #uyhqsswfqw tr, #uyhqsswfqw td, #uyhqsswfqw th {
 border-style: none;
 }
-#jyjxlzjymw p {
+#uyhqsswfqw p {
 margin: 0;
 padding: 0;
 }
-#jyjxlzjymw .gt_table {
+#uyhqsswfqw .gt_table {
 display: table;
 border-collapse: collapse;
 line-height: normal;
@@ -6165,11 +6175,11 @@ border-left-style: none;
 border-left-width: 2px;
 border-left-color: #D3D3D3;
 }
-#jyjxlzjymw .gt_caption {
+#uyhqsswfqw .gt_caption {
 padding-top: 4px;
 padding-bottom: 4px;
 }
-#jyjxlzjymw .gt_title {
+#uyhqsswfqw .gt_title {
 color: #333333;
 font-size: 125%;
 font-weight: initial;
@@ -6180,7 +6190,7 @@ padding-right: 5px;
 border-bottom-color: #FFFFFF;
 border-bottom-width: 0;
 }
-#jyjxlzjymw .gt_subtitle {
+#uyhqsswfqw .gt_subtitle {
 color: #333333;
 font-size: 85%;
 font-weight: initial;
@@ -6191,7 +6201,7 @@ padding-right: 5px;
 border-top-color: #FFFFFF;
 border-top-width: 0;
 }
-#jyjxlzjymw .gt_heading {
+#uyhqsswfqw .gt_heading {
 background-color: #FFFFFF;
 text-align: center;
 border-bottom-color: #FFFFFF;
@@ -6202,12 +6212,12 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#jyjxlzjymw .gt_bottom_border {
+#uyhqsswfqw .gt_bottom_border {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#jyjxlzjymw .gt_col_headings {
+#uyhqsswfqw .gt_col_headings {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #D3D3D3;
@@ -6221,7 +6231,7 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#jyjxlzjymw .gt_col_heading {
+#uyhqsswfqw .gt_col_heading {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -6240,7 +6250,7 @@ padding-left: 5px;
 padding-right: 5px;
 overflow-x: hidden;
 }
-#jyjxlzjymw .gt_column_spanner_outer {
+#uyhqsswfqw .gt_column_spanner_outer {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -6251,13 +6261,13 @@ padding-bottom: 0;
 padding-left: 4px;
 padding-right: 4px;
 }
-#jyjxlzjymw .gt_column_spanner_outer:first-child {
+#uyhqsswfqw .gt_column_spanner_outer:first-child {
 padding-left: 0;
 }
-#jyjxlzjymw .gt_column_spanner_outer:last-child {
+#uyhqsswfqw .gt_column_spanner_outer:last-child {
 padding-right: 0;
 }
-#jyjxlzjymw .gt_column_spanner {
+#uyhqsswfqw .gt_column_spanner {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
@@ -6268,10 +6278,10 @@ overflow-x: hidden;
 display: inline-block;
 width: 100%;
 }
-#jyjxlzjymw .gt_spanner_row {
+#uyhqsswfqw .gt_spanner_row {
 border-bottom-style: hidden;
 }
-#jyjxlzjymw .gt_group_heading {
+#uyhqsswfqw .gt_group_heading {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -6296,7 +6306,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 text-align: left;
 }
-#jyjxlzjymw .gt_empty_group_heading {
+#uyhqsswfqw .gt_empty_group_heading {
 padding: 0.5px;
 color: #333333;
 background-color: #FFFFFF;
@@ -6310,13 +6320,13 @@ border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 vertical-align: middle;
 }
-#jyjxlzjymw .gt_from_md > :first-child {
+#uyhqsswfqw .gt_from_md > :first-child {
 margin-top: 0;
 }
-#jyjxlzjymw .gt_from_md > :last-child {
+#uyhqsswfqw .gt_from_md > :last-child {
 margin-bottom: 0;
 }
-#jyjxlzjymw .gt_row {
+#uyhqsswfqw .gt_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -6334,7 +6344,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 overflow-x: hidden;
 }
-#jyjxlzjymw .gt_stub {
+#uyhqsswfqw .gt_stub {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -6346,7 +6356,7 @@ border-right-color: #D3D3D3;
 padding-left: 5px;
 padding-right: 5px;
 }
-#jyjxlzjymw .gt_stub_row_group {
+#uyhqsswfqw .gt_stub_row_group {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -6359,13 +6369,13 @@ padding-left: 5px;
 padding-right: 5px;
 vertical-align: top;
 }
-#jyjxlzjymw .gt_row_group_first td {
+#uyhqsswfqw .gt_row_group_first td {
 border-top-width: 2px;
 }
-#jyjxlzjymw .gt_row_group_first th {
+#uyhqsswfqw .gt_row_group_first th {
 border-top-width: 2px;
 }
-#jyjxlzjymw .gt_summary_row {
+#uyhqsswfqw .gt_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -6374,14 +6384,14 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#jyjxlzjymw .gt_first_summary_row {
+#uyhqsswfqw .gt_first_summary_row {
 border-top-style: solid;
 border-top-color: #D3D3D3;
 }
-#jyjxlzjymw .gt_first_summary_row.thick {
+#uyhqsswfqw .gt_first_summary_row.thick {
 border-top-width: 2px;
 }
-#jyjxlzjymw .gt_last_summary_row {
+#uyhqsswfqw .gt_last_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -6390,7 +6400,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#jyjxlzjymw .gt_grand_summary_row {
+#uyhqsswfqw .gt_grand_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -6399,7 +6409,7 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#jyjxlzjymw .gt_first_grand_summary_row {
+#uyhqsswfqw .gt_first_grand_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -6408,7 +6418,7 @@ border-top-style: double;
 border-top-width: 6px;
 border-top-color: #D3D3D3;
 }
-#jyjxlzjymw .gt_last_grand_summary_row_top {
+#uyhqsswfqw .gt_last_grand_summary_row_top {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -6417,10 +6427,10 @@ border-bottom-style: double;
 border-bottom-width: 6px;
 border-bottom-color: #D3D3D3;
 }
-#jyjxlzjymw .gt_striped {
+#uyhqsswfqw .gt_striped {
 background-color: rgba(128, 128, 128, 0.05);
 }
-#jyjxlzjymw .gt_table_body {
+#uyhqsswfqw .gt_table_body {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #D3D3D3;
@@ -6428,7 +6438,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#jyjxlzjymw .gt_footnotes {
+#uyhqsswfqw .gt_footnotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -6441,7 +6451,7 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#jyjxlzjymw .gt_footnote {
+#uyhqsswfqw .gt_footnote {
 margin: 0px;
 font-size: 90%;
 padding-top: 4px;
@@ -6449,7 +6459,7 @@ padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#jyjxlzjymw .gt_sourcenotes {
+#uyhqsswfqw .gt_sourcenotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -6462,64 +6472,64 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#jyjxlzjymw .gt_sourcenote {
+#uyhqsswfqw .gt_sourcenote {
 font-size: 90%;
 padding-top: 4px;
 padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#jyjxlzjymw .gt_left {
+#uyhqsswfqw .gt_left {
 text-align: left;
 }
-#jyjxlzjymw .gt_center {
+#uyhqsswfqw .gt_center {
 text-align: center;
 }
-#jyjxlzjymw .gt_right {
+#uyhqsswfqw .gt_right {
 text-align: right;
 font-variant-numeric: tabular-nums;
 }
-#jyjxlzjymw .gt_font_normal {
+#uyhqsswfqw .gt_font_normal {
 font-weight: normal;
 }
-#jyjxlzjymw .gt_font_bold {
+#uyhqsswfqw .gt_font_bold {
 font-weight: bold;
 }
-#jyjxlzjymw .gt_font_italic {
+#uyhqsswfqw .gt_font_italic {
 font-style: italic;
 }
-#jyjxlzjymw .gt_super {
+#uyhqsswfqw .gt_super {
 font-size: 65%;
 }
-#jyjxlzjymw .gt_footnote_marks {
+#uyhqsswfqw .gt_footnote_marks {
 font-size: 75%;
 vertical-align: 0.4em;
 position: initial;
 }
-#jyjxlzjymw .gt_asterisk {
+#uyhqsswfqw .gt_asterisk {
 font-size: 100%;
 vertical-align: 0;
 }
-#jyjxlzjymw .gt_indent_1 {
+#uyhqsswfqw .gt_indent_1 {
 text-indent: 5px;
 }
-#jyjxlzjymw .gt_indent_2 {
+#uyhqsswfqw .gt_indent_2 {
 text-indent: 10px;
 }
-#jyjxlzjymw .gt_indent_3 {
+#uyhqsswfqw .gt_indent_3 {
 text-indent: 15px;
 }
-#jyjxlzjymw .gt_indent_4 {
+#uyhqsswfqw .gt_indent_4 {
 text-indent: 20px;
 }
-#jyjxlzjymw .gt_indent_5 {
+#uyhqsswfqw .gt_indent_5 {
 text-indent: 25px;
 }
-#jyjxlzjymw .katex-display {
+#uyhqsswfqw .katex-display {
 display: inline-flex !important;
 margin-bottom: 0.75em !important;
 }
-#jyjxlzjymw div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#uyhqsswfqw div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
 height: 0px !important;
 }
 </style>
@@ -6612,18 +6622,18 @@ Alcance
 </div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>df <span class="sc">%&gt;%</span></span>
-<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(anio, id_proyecto) <span class="sc">%&gt;%</span></span>
-<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">beneficiarios =</span> <span class="fu">sum</span>(cantidad_beneficiarios, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> <span class="fu">factor</span>(anio), <span class="at">y =</span> beneficiarios)) <span class="sc">+</span></span>
-<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="at">fill =</span> <span class="st">&quot;#69b3a2&quot;</span>, <span class="at">alpha =</span> <span class="fl">0.7</span>, <span class="at">outlier.color =</span> <span class="st">&quot;red&quot;</span>) <span class="sc">+</span></span>
-<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Distribución de beneficiarios por proyecto&quot;</span>,</span>
-<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">&quot;Año&quot;</span>,</span>
-<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">&quot;Cantidad de beneficiarios por proyecto&quot;</span></span>
-<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a>  <span class="co">#geom_jitter(width = 0.2, alpha = 0.3)+</span></span>
-<span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>df <span class="sc">%&gt;%</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(anio, id_proyecto) <span class="sc">%&gt;%</span></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">beneficiarios =</span> <span class="fu">sum</span>(cantidad_beneficiarios, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> <span class="fu">factor</span>(anio), <span class="at">y =</span> beneficiarios)) <span class="sc">+</span></span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="at">fill =</span> <span class="st">&quot;#69b3a2&quot;</span>, <span class="at">alpha =</span> <span class="fl">0.7</span>, <span class="at">outlier.color =</span> <span class="st">&quot;red&quot;</span>) <span class="sc">+</span></span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Distribución de beneficiarios por proyecto&quot;</span>,</span>
+<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">&quot;Año&quot;</span>,</span>
+<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">&quot;Cantidad de beneficiarios por proyecto&quot;</span></span>
+<span id="cb36-10"><a href="#cb36-10" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb36-11"><a href="#cb36-11" aria-hidden="true" tabindex="-1"></a>  <span class="co">#geom_jitter(width = 0.2, alpha = 0.3)+</span></span>
+<span id="cb36-12"><a href="#cb36-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -6635,10 +6645,10 @@ Alcance
 <p>Los primeros dos años del programa el proyecto se observa una mayor dispersión y que establece el terreno para 2017 que será el año estrella del programa alcanzando a un total de 96.680 beneficiarios y un alcance promedio de 284 beneficiarios ( muy cercana de la mediana 300). 2018 muestra el exito del programa a que a pesar de llegar a muchos menos beneficiarios los poquisimos proyectos que realizo (apenas 40) fueron sumamente eficientes en promedio cada uno de ellos tienen al rededor de 250 beneficiarios. La pandemia termina de apagar el programa que muestra su caída con 500 y 300 eventos de excelente alcance promedio.</p>
 <p>Esto debe leerse en función de los tipos de espacio ¿Hubo una decisión de hacer menos eventos en espacios más grandes?</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>df <span class="sc">%&gt;%</span> </span>
-<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tabyl</span>(nivel_modal,anio) <span class="sc">%&gt;%</span> </span>
-<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">adorn_percentages</span>(<span class="st">&#39;col&#39;</span>) <span class="sc">%&gt;%</span> </span>
-<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">adorn_pct_formatting</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>df <span class="sc">%&gt;%</span> </span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tabyl</span>(nivel_modal,anio) <span class="sc">%&gt;%</span> </span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">adorn_percentages</span>(<span class="st">&#39;col&#39;</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">adorn_pct_formatting</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source type="application/json">
@@ -6656,10 +6666,10 @@ Alcance
 <h4 class="anchored" data-anchor-id="estructura-del-dataset">Estructura del dataset</h4>
 <p>Como a veces podemos tener más de uno…</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_str</span>(df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_str</span>(df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">introduce</span>(df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">introduce</span>(df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source type="application/json">
@@ -6670,7 +6680,7 @@ Alcance
 </div>
 <p>Nos hace un recuento de la situación general de columnas que estan completas valores perdidos en el dataset</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_intro</span>(df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_intro</span>(df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -6684,7 +6694,7 @@ Alcance
 <section id="chequeo-de-casos-perdidos" class="level4">
 <h4 class="anchored" data-anchor-id="chequeo-de-casos-perdidos">Chequeo de casos perdidos</h4>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_missing</span>(df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_missing</span>(df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -6698,10 +6708,10 @@ Alcance
 <h4 class="anchored" data-anchor-id="graficos-de-barras">Graficos de barras</h4>
 <p>Exploramos la distribución de las variables</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>df_subset_categoricas <span class="ot">&lt;-</span> df <span class="sc">%&gt;%</span> <span class="fu">select</span>(variables_categoricas)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>df_subset_categoricas <span class="ot">&lt;-</span> df <span class="sc">%&gt;%</span> <span class="fu">select</span>(variables_categoricas)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_bar</span>(df_subset_categoricas)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_bar</span>(df_subset_categoricas)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -6712,8 +6722,8 @@ Alcance
 </div>
 <p>Si quisiera hacer un analisis exploratorio cruzando por ej una variable pore otras</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>df_subset_categoricas <span class="sc">%&gt;%</span> </span>
-<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot_bar</span>(<span class="at">by =</span> <span class="st">&quot;proyecto&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>df_subset_categoricas <span class="sc">%&gt;%</span> </span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot_bar</span>(<span class="at">by =</span> <span class="st">&quot;proyecto&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -6727,7 +6737,7 @@ Alcance
 <h4 class="anchored" data-anchor-id="histogramas">Histogramas</h4>
 <p>También podemos pedirle unos histogramas para las variables continuas</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_histogram</span>(df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_histogram</span>(df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -6740,11 +6750,11 @@ Alcance
 <p>La correlacion indica la fuerza y la dirección de la relación lineal entre dos variables. En otras palabras, nos dice si, cuando una variable cambia, la otra tiende a cambiar en la misma dirección (correlación positiva) o en dirección opuesta (correlación negativa)</p>
 <p>Por ej en el caso <code>anio</code> vemos que tiene una correlación de 0.47 con la cantidad de beneficiarios pero no nos indica aun con que anio (para eso tenemos que hacer un análisis dfesgregado pore cada anio) Pero si desagregamos ese anio como categórica podemos ir viendo como pierde fuerza a segun la categoría.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>df_subset_correlation <span class="ot">&lt;-</span> df <span class="sc">%&gt;%</span></span>
-<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">anio_categorica =</span> <span class="fu">as.factor</span>(anio)) <span class="sc">%&gt;%</span>  </span>
-<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(proyecto,nivel_modal,dependencia_funcional,cantidad_beneficiarios,anio,anio_categorica)</span>
-<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_correlation</span>(<span class="fu">na.omit</span>(df_subset_correlation), <span class="at">maxcat =</span> <span class="dv">10</span>L) <span class="co"># le pido que omita los na y que el máximo de categorias a analizar sea 10</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>df_subset_correlation <span class="ot">&lt;-</span> df <span class="sc">%&gt;%</span></span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">anio_categorica =</span> <span class="fu">as.factor</span>(anio)) <span class="sc">%&gt;%</span>  </span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(proyecto,nivel_modal,dependencia_funcional,cantidad_beneficiarios,anio,anio_categorica)</span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_correlation</span>(<span class="fu">na.omit</span>(df_subset_correlation), <span class="at">maxcat =</span> <span class="dv">10</span>L) <span class="co"># le pido que omita los na y que el máximo de categorias a analizar sea 10</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -6755,8 +6765,8 @@ Alcance
 </div>
 <p>También podemos solamente trabajarlo con variables continuas, o solo las discretas seteando el parámetro type</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_correlation</span>(<span class="fu">na.omit</span>(df_subset_correlation), <span class="at">maxcat =</span> <span class="dv">10</span>L,</span>
-<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>                 <span class="at">type =</span> <span class="st">&quot;discrete&quot;</span>) <span class="co"># me quedo solo con las discretas</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_correlation</span>(<span class="fu">na.omit</span>(df_subset_correlation), <span class="at">maxcat =</span> <span class="dv">10</span>L,</span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>                 <span class="at">type =</span> <span class="st">&quot;discrete&quot;</span>) <span class="co"># me quedo solo con las discretas</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -6767,11 +6777,11 @@ Alcance
 </div>
 <p>Como es esta relación entre cantidad de beneficiarios y años</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="at">data =</span> df) <span class="sc">+</span></span>
-<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_col</span>(<span class="fu">aes</span>(<span class="at">x =</span> anio, <span class="at">y =</span> cantidad_beneficiarios, <span class="at">color =</span> anio)) <span class="sc">+</span></span>
-<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">&quot;Beneficiarios por año&quot;</span>,</span>
-<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">x =</span> <span class="st">&quot;Año&quot;</span>,</span>
-<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">y =</span> <span class="st">&quot;Beneficiarios&quot;</span>) </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="at">data =</span> df) <span class="sc">+</span></span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_col</span>(<span class="fu">aes</span>(<span class="at">x =</span> anio, <span class="at">y =</span> cantidad_beneficiarios, <span class="at">color =</span> anio)) <span class="sc">+</span></span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">&quot;Beneficiarios por año&quot;</span>,</span>
+<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">x =</span> <span class="st">&quot;Año&quot;</span>,</span>
+<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">y =</span> <span class="st">&quot;Beneficiarios&quot;</span>) </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -6782,9 +6792,9 @@ Alcance
 </div>
 <p>La variable año es la unica que explica?</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>lm_1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(cantidad_beneficiarios <span class="sc">~</span> anio_categorica, <span class="at">data =</span> df_subset_correlation)</span>
-<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(lm_1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>lm_1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(cantidad_beneficiarios <span class="sc">~</span> anio_categorica, <span class="at">data =</span> df_subset_correlation)</span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(lm_1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
 Call:
@@ -6823,9 +6833,9 @@ F-statistic: 77.33 on 5 and 953 DF,  p-value: &lt; 2.2e-16</code></pre>
 <li><p>Dependencia funcional (privada/pública)</p></li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>lm_2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(cantidad_beneficiarios <span class="sc">~</span> anio_categorica <span class="sc">+</span> proyecto <span class="sc">+</span> nivel_modal <span class="sc">+</span> dependencia_funcional, <span class="at">data =</span> df_subset_correlation)</span>
-<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(lm_2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>lm_2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(cantidad_beneficiarios <span class="sc">~</span> anio_categorica <span class="sc">+</span> proyecto <span class="sc">+</span> nivel_modal <span class="sc">+</span> dependencia_funcional, <span class="at">data =</span> df_subset_correlation)</span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(lm_2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
 Call:
