@@ -1,0 +1,295 @@
+---
+title: "Crosstalk y KPI widgets en un tablero Quarto"
+subtitle: "Clases - Eva"
+date: "2026-12-17"
+author: "Betsy Cohen"
+format: 
+  html:
+    embed-resources: true
+    toc: true
+    toc-location: left
+    df-print: paged
+    theme: minty
+editor: visual
+---
+
+## ¿Qué vamos a ver?
+
+En las clases anteriores armamos tableros con Quarto Dashboards. Hoy vamos a hacer que **los filtros hablen con el resto del tablero** sin necesidad de Shiny:
+
+1.  Qué es **crosstalk** y para qué sirve `SharedData`.
+2.  Cómo crear **filtros** (`filter_select`, `filter_slider`, `filter_checkbox`).
+3.  Cómo mostrar **KPIs que se recalculan** cuando filtramos, con el paquete **kpiwidget**.
+4.  Cómo armar todo junto en un tablero como el **ejemplo 3** del [taller de LatinR](https://github.com/BetsyCohen/LatinR-Quarto-dashboard) (el tablero de libros), pero con la base `starwars` de tidyverse.
+
+Los datos los preparamos con **tidyverse** de principio a fin. La única parte que *no* es tidyverse es la capa interactiva (crosstalk, DT, plotly y kpiwidget), que son htmlwidgets.
+
+## Documentación
+
+| Tema | Enlace |
+|------------------------------------|------------------------------------|
+| Crosstalk (página principal) | <https://rstudio.github.io/crosstalk/> |
+| Crosstalk: cómo se usa (SharedData, filtros, grupos y claves) | <https://rstudio.github.io/crosstalk/using.html> |
+| Crosstalk: widgets compatibles | <https://rstudio.github.io/crosstalk/widgets.html> |
+| Crosstalk con Shiny (para cuando necesitemos más) | <https://rstudio.github.io/crosstalk/shiny.html> |
+| kpiwidget (sitio del paquete) | <https://arnold-kakas.github.io/kpiwidget/> |
+| kpiwidget en CRAN (manual y viñeta *getting_started*) | <https://CRAN.R-project.org/package=kpiwidget> |
+| Quarto Dashboards | <https://quarto.org/docs/dashboards/> |
+
+## Paquetes
+
+```{r}
+#| label: setup
+#| warning: false
+#| message: false
+
+library(tidyverse)   # dplyr, tidyr, forcats, ggplot2, etc.
+library(crosstalk)   # SharedData y filtros
+library(kpiwidget)   # KPIs reactivos
+library(DT)          # tablas interactivas
+library(plotly)      # gráficos interactivos
+
+# Si falta alguno:
+# install.packages(c("crosstalk", "kpiwidget", "DT", "plotly"))
+```
+
+## 1. Preparar los datos con tidyverse
+
+`starwars` viene con tidyverse (dentro de `dplyr`). Tiene 87 personajes. Antes de pasarla a crosstalk hay que ordenarla, y por tres motivos prácticos:
+
+- **Columnas lista**: `films`, `vehicles` y `starships` son listas dentro de cada celda. Los widgets no las manejan bien, así que las sacamos.
+- **NA**: crosstalk manda todos los datos al navegador como JSON y los `NA` se vuelven `null`. Eso puede romper un promedio o un filtro. Los sacamos (`drop_na`) o los reemplazamos (`replace_na`).
+- **Categorías con muchos niveles**: hay muchísimas especies con un solo personaje. Agrupamos las menos frecuentes con `fct_lump_n()` para que el filtro sea usable.
+
+```{r}
+#| label: datos
+
+starwars_tbl <- starwars |>
+  select(-films, -vehicles, -starships) |>   # columnas lista afuera
+  drop_na(height, mass) |>                   # sin NA en lo que vamos a promediar
+  mutate(
+    across(where(is.character), \(x) replace_na(x, "desconocido")),
+    es_humano = if_else(species == "Human", "Sí", "No"),
+    especie   = species |> 
+      fct_lump_n(n = 4, other_level = "Otras") |> 
+      as.character(),
+    imc       = round(mass / (height / 100)^2, 1)
+  ) |>
+  select(name, height, mass, imc, sex, gender, homeworld, especie, es_humano)
+
+glimpse(starwars_tbl)
+```
+
+::: callout-note
+Perdimos filas al hacer `drop_na()`. Fijate cuántas quedaron con `nrow(starwars_tbl)` y comparalo con `nrow(starwars)`. En un trabajo real, esa decisión hay que documentarla.
+:::
+
+## 2. Crosstalk: `SharedData`
+
+La idea central: **envolvemos el data frame en un objeto `SharedData`** y se lo pasamos a todos los widgets que queremos conectar. Según la documentación, los widgets que reciben el mismo `SharedData` quedan vinculados y comparten su estado de filtro y de selección ([Using Crosstalk](https://rstudio.github.io/crosstalk/using.html)).
+
+```{r}
+#| label: shared-data
+
+sd <- SharedData$new(starwars_tbl, key = ~name)
+```
+
+Dos conceptos de la documentación que conviene tener presentes:
+
+- **Clave (`key`)**: identificador único de cada fila. Crosstalk lo usa para saber qué filas están filtradas o seleccionadas. Si no la indicamos, usa los nombres de fila o el número de fila, y los números de fila son frágiles. Acá usamos `name`, que es único en esta base.
+- **Grupo (`group`)**: si dos objetos `SharedData` tienen el mismo `group`, quedan conectados entre sí. Es útil para subconjuntos de los mismos datos. No lo vamos a necesitar hoy porque usamos un solo objeto.
+
+```{r}
+#| label: chequeo-clave
+
+# la clave tiene que ser única: este chequeo no debería devolver filas
+starwars_tbl |> count(name) |> filter(n > 1)
+```
+
+## 3. Filtros
+
+Los filtros de crosstalk son tres funciones que reciben un `id`, una etiqueta, el `SharedData` y la columna (como fórmula, con `~`):
+
+```{r}
+#| label: filtros
+
+filter_select("f_especie", "Especie", sd, ~especie, multiple = TRUE)
+filter_slider("f_altura", "Altura (cm)", sd, ~height, width = "100%")
+filter_checkbox("f_sexo", "Sexo", sd, ~sex, inline = TRUE)
+```
+
+Todavía no filtran nada visible porque no hay otros widgets conectados. Los filtros se **combinan por intersección**: se muestran solo las filas que cumplen todos los filtros activos.
+
+## 4. KPI widgets
+
+`kpiwidget()` calcula un indicador sobre una columna del `SharedData` y **se recalcula cada vez que cambian los filtros**. Según su documentación, solo funciona con objetos `SharedData` y ofrece estos indicadores: `count`, `distinctCount`, `duplicates`, `sum`, `mean`, `min` y `max` ([sitio del paquete](https://arnold-kakas.github.io/kpiwidget/), [manual en CRAN](https://CRAN.R-project.org/package=kpiwidget)).
+
+Los argumentos que más vamos a usar:
+
+| Argumento | Para qué sirve |
+|------------------------------------|------------------------------------|
+| `data` | El objeto `SharedData` |
+| `column` | Nombre de la columna (entre comillas) |
+| `kpi` | `"mean"`, `"sum"`, `"count"`, etc. |
+| `decimals`, `big_mark` | Formato del número |
+| `prefix`, `suffix` | Texto antes o después del número (`"$ "`, `" %"`, `" cm"`) |
+| `comparison`, `group1`, `group2` | Modo comparación (`"share"` o `"ratio"`) entre dos grupos |
+| `selection` | Fórmula para calcular el KPI solo sobre un subconjunto, por ejemplo `~ especie == "Droid"` |
+
+### Una primera prueba, en esta misma página
+
+Mové los filtros y mirá cómo cambian los números y la tabla. Los widgets funcionan en un documento html común, no hace falta un tablero.
+
+```{r}
+#| label: demo-en-vivo
+
+filter_select("demo_especie", "Especie", sd, ~especie, multiple = TRUE)
+filter_slider("demo_altura", "Altura (cm)", sd, ~height, width = "100%")
+
+kpiwidget(sd, column = "height", kpi = "mean", decimals = 1, suffix = " cm", height = "30px")
+kpiwidget(sd, column = "name",   kpi = "count", height = "30px")
+
+datatable(
+  sd,
+  rownames = FALSE,
+  options = list(pageLength = 5, dom = "ftp")
+)
+```
+
+### Los tres tipos de KPI del ejemplo 3
+
+En el tablero de libros usamos tres KPIs. Acá están traducidos a Star Wars:
+
+```{r}
+#| label: tres-kpis
+#| eval: false
+
+# 1. Promedio de una variable numérica
+kpiwidget(
+  data     = sd,
+  kpi      = "mean",
+  column   = "height",
+  decimals = 1,
+  suffix   = " cm",
+  height   = "28px"
+)
+
+# 2. Suma o conteo
+kpiwidget(
+  data   = sd,
+  kpi    = "count",
+  column = "name",
+  height = "28px"
+)
+
+# 3. Porcentaje: qué parte de lo filtrado es humana
+kpiwidget(
+  data       = sd,
+  column     = "es_humano",
+  kpi        = "count",
+  comparison = "share",
+  group1     = ~ es_humano == "Sí",
+  decimals   = 1,
+  suffix     = " %",
+  height     = "28px"
+)
+```
+
+En el tercero, `group1` define el grupo del numerador. Como no indicamos `group2`, la documentación dice que en modo `"share"` el denominador son **todas las filas** que quedan después de filtrar.
+
+### Control de calidad: ¿el KPI da lo mismo que dplyr?
+
+Cuando armamos un KPI, siempre hay que chequear el número contra un cálculo conocido. Con los filtros sin tocar, los valores del tablero tienen que coincidir con esto:
+
+```{r}
+#| label: control-dplyr
+
+starwars_tbl |>
+  summarise(
+    altura_promedio = mean(height),
+    peso_promedio   = mean(mass),
+    personajes      = n(),
+    pct_humanos     = mean(es_humano == "Sí") * 100
+  )
+```
+
+Y para comparar con lo que muestra el tablero cuando filtramos, por ejemplo, una especie:
+
+```{r}
+#| label: control-filtrado
+
+starwars_tbl |>
+  filter(especie == "Droid") |>
+  summarise(altura_promedio = mean(height), personajes = n())
+```
+
+::: callout-tip
+Fijate en el peso promedio: **Jabba the Hutt** pesa 1358 kg y arrastra el promedio hacia arriba. Un KPI de media sobre una variable con valores extremos puede engañar. Si pasa algo así en un tablero real, conviene mostrar también la mediana en un gráfico (un boxplot, como en el ejemplo 3) o aclarar el outlier.
+:::
+
+## 5. Armar el tablero
+
+Ahora juntamos todo en un Quarto Dashboard con la misma estructura que el ejemplo 3 del taller:
+
+```         
+barra lateral (sidebar)  → filtros
+fila 1                   → 3 value boxes con kpiwidget
+fila 2                   → tabla (DT) y gráfico de dispersión (plotly)
+fila 3                   → gráficos de barras y boxplot (plotly)
+```
+
+El tablero completo está en el archivo [**`tablero_starwars_crosstalk`**](https://github.com/BetsyCohen/clases_eva/blob/master/clases/recursos/10_tablero_starwars_crosstalk.zip)**`.qmd`**, que acompaña a esta clase. Los puntos clave son:
+
+- **Un único `SharedData`** (`sd`) que usan todos los filtros, KPIs, la tabla y los gráficos. Esa es la forma de conectarlos.
+- **KPIs dentro de value boxes**: el chunk lleva `#| content: valuebox` y los metadatos (`title`, `icon`, `color`), y adentro va la llamada a `kpiwidget()`. Más detalle en la [documentación de Quarto Dashboards](https://quarto.org/docs/dashboards/data-display.html).
+- **Tabla con `datatable(sd, ...)`** y **gráficos con `plot_ly(sd, ...)`**: se pasa el `SharedData` en lugar del data frame.
+- **`highlight()`** en el gráfico de dispersión, para que la selección con el mouse se marque también en los otros puntos.
+
+Un fragmento para ver la forma:
+
+```{{r}}
+#| content: valuebox
+#| title: "Altura promedio"
+#| icon: "rulers"
+#| color: "#32a852"
+#| expandable: false
+
+kpiwidget(
+  data     = sd,
+  kpi      = "mean",
+  column   = "height",
+  decimals = 1,
+  suffix   = " cm",
+  height   = "28px"
+)
+```
+
+## 6. Qué puede y qué no puede hacer
+
+Según la documentación de crosstalk:
+
+- Funciona **sin Shiny**: produce html estático que podemos compartir como un archivo.
+- Funciona con **vistas de puntos individuales** (tablas, dispersión, mapas), no con agregados como histogramas.
+- **Todos los datos viajan al navegador**, así que no sirve para bases muy grandes.
+- No son un montón pero estos **son algunos de los widgets compatibles**: [lista oficial](https://rstudio.github.io/crosstalk/widgets.html).
+
+Por eso conviene que la base ya venga resumida y liviana. Si necesitamos algo más pesado o con cálculos en el servidor, el paso siguiente es [Shiny](https://rstudio.github.io/crosstalk/shiny.html).
+
+::: callout-warning
+**Los gráficos de `ggplot2` no reaccionan a los filtros.** Un `ggplot()` es una imagen, no un htmlwidget con `SharedData`. Todo lo que queramos que se mueva con los filtros tiene que ser un widget compatible (`plot_ly`, `datatable`, `leaflet`, etc.). \
+Si queres forzarlo podemos llegar a probar envolver ggplot en ggplotly pero no es lo más recomendable.
+:::
+
+## Ejercicios
+
+1.  Agregá un cuarto KPI: **peso máximo** (`kpi = "max"`, columna `mass`, sufijo `" kg"`) y verificalo con `summarise()`.
+2.  Agregá un filtro por `gender` y un KPI de **cantidad de mundos distintos** (`kpi = "distinctCount"`, columna `homeworld`). ¿Qué pasa con ese número cuando filtrás por especie?
+3.  Cambiá el KPI de porcentaje: en lugar de humanos, calculá el **porcentaje de personajes con IMC mayor a 25**. Primero creá la columna `imc_alto` (`"Sí"`/`"No"`) en la preparación de datos con `mutate()`.
+4.  Usá el argumento `selection` en un KPI fijo: la altura promedio solo de los droides, que no cambie con el filtro de especie. Fijate cómo se comporta con el resto de los filtros.
+5.  Reemplazá el dataset por uno propio de tu trabajo (chico, sin datos sensibles) y armá un tablero con un filtro, dos KPIs y una tabla.
+
+## Fuentes
+
+- Crosstalk: <https://rstudio.github.io/crosstalk/> y <https://rstudio.github.io/crosstalk/using.html>
+- kpiwidget: <https://arnold-kakas.github.io/kpiwidget/> y <https://CRAN.R-project.org/package=kpiwidget>
+- Taller LatinR 2025, ejemplo 3: <https://github.com/BetsyCohen/LatinR-Quarto-dashboard>

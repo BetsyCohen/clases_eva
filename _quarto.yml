@@ -27,6 +27,8 @@ website:
           text: Repaso regresiones lineales
         - href: clases/09_wordclouds.qmd
           text: Nubes de palabras
+        - href: clases/10_crosstalk_kpiwidget.qmd
+          text: Crosstalk y KPIs
       - href: recursos.qmd
         text: Recursos
       - href: about.qmd

@@ -789,5 +789,110 @@
     "title": "Clases R - Eva Arias",
     "section": "",
     "text": "Este es el sitio de mis clases particulares de R."
+  },
+  {
+    "objectID": "clases/10_crosstalk_kpiwidget.html",
+    "href": "clases/10_crosstalk_kpiwidget.html",
+    "title": "Crosstalk y KPI widgets en un tablero Quarto",
+    "section": "",
+    "text": "En las clases anteriores armamos tableros con Quarto Dashboards. Hoy vamos a hacer que los filtros hablen con el resto del tablero sin necesidad de Shiny:\n\nQué es crosstalk y para qué sirve SharedData.\nCómo crear filtros (filter_select, filter_slider, filter_checkbox).\nCómo mostrar KPIs que se recalculan cuando filtramos, con el paquete kpiwidget.\nCómo armar todo junto en un tablero como el ejemplo 3 del taller de LatinR (el tablero de libros), pero con la base starwars de tidyverse.\n\nLos datos los preparamos con tidyverse de principio a fin. La única parte que no es tidyverse es la capa interactiva (crosstalk, DT, plotly y kpiwidget), que son htmlwidgets."
+  },
+  {
+    "objectID": "clases/10_crosstalk_kpiwidget.html#qué-vamos-a-ver",
+    "href": "clases/10_crosstalk_kpiwidget.html#qué-vamos-a-ver",
+    "title": "Crosstalk y KPI widgets en un tablero Quarto",
+    "section": "",
+    "text": "En las clases anteriores armamos tableros con Quarto Dashboards. Hoy vamos a hacer que los filtros hablen con el resto del tablero sin necesidad de Shiny:\n\nQué es crosstalk y para qué sirve SharedData.\nCómo crear filtros (filter_select, filter_slider, filter_checkbox).\nCómo mostrar KPIs que se recalculan cuando filtramos, con el paquete kpiwidget.\nCómo armar todo junto en un tablero como el ejemplo 3 del taller de LatinR (el tablero de libros), pero con la base starwars de tidyverse.\n\nLos datos los preparamos con tidyverse de principio a fin. La única parte que no es tidyverse es la capa interactiva (crosstalk, DT, plotly y kpiwidget), que son htmlwidgets."
+  },
+  {
+    "objectID": "clases/10_crosstalk_kpiwidget.html#documentación",
+    "href": "clases/10_crosstalk_kpiwidget.html#documentación",
+    "title": "Crosstalk y KPI widgets en un tablero Quarto",
+    "section": "Documentación",
+    "text": "Documentación\n\n\n\nTema\nEnlace\n\n\n\n\nCrosstalk (página principal)\nhttps://rstudio.github.io/crosstalk/\n\n\nCrosstalk: cómo se usa (SharedData, filtros, grupos y claves)\nhttps://rstudio.github.io/crosstalk/using.html\n\n\nCrosstalk: widgets compatibles\nhttps://rstudio.github.io/crosstalk/widgets.html\n\n\nCrosstalk con Shiny (para cuando necesitemos más)\nhttps://rstudio.github.io/crosstalk/shiny.html\n\n\nkpiwidget (sitio del paquete)\nhttps://arnold-kakas.github.io/kpiwidget/\n\n\nkpiwidget en CRAN (manual y viñeta getting_started)\nhttps://CRAN.R-project.org/package=kpiwidget\n\n\nQuarto Dashboards\nhttps://quarto.org/docs/dashboards/"
+  },
+  {
+    "objectID": "clases/10_crosstalk_kpiwidget.html#paquetes",
+    "href": "clases/10_crosstalk_kpiwidget.html#paquetes",
+    "title": "Crosstalk y KPI widgets en un tablero Quarto",
+    "section": "Paquetes",
+    "text": "Paquetes\n\nlibrary(tidyverse)   # dplyr, tidyr, forcats, ggplot2, etc.\nlibrary(crosstalk)   # SharedData y filtros\nlibrary(kpiwidget)   # KPIs reactivos\nlibrary(DT)          # tablas interactivas\nlibrary(plotly)      # gráficos interactivos\n\n# Si falta alguno:\n# install.packages(c(\"crosstalk\", \"kpiwidget\", \"DT\", \"plotly\"))"
+  },
+  {
+    "objectID": "clases/10_crosstalk_kpiwidget.html#preparar-los-datos-con-tidyverse",
+    "href": "clases/10_crosstalk_kpiwidget.html#preparar-los-datos-con-tidyverse",
+    "title": "Crosstalk y KPI widgets en un tablero Quarto",
+    "section": "1. Preparar los datos con tidyverse",
+    "text": "1. Preparar los datos con tidyverse\nstarwars viene con tidyverse (dentro de dplyr). Tiene 87 personajes. Antes de pasarla a crosstalk hay que ordenarla, y por tres motivos prácticos:\n\nColumnas lista: films, vehicles y starships son listas dentro de cada celda. Los widgets no las manejan bien, así que las sacamos.\nNA: crosstalk manda todos los datos al navegador como JSON y los NA se vuelven null. Eso puede romper un promedio o un filtro. Los sacamos (drop_na) o los reemplazamos (replace_na).\nCategorías con muchos niveles: hay muchísimas especies con un solo personaje. Agrupamos las menos frecuentes con fct_lump_n() para que el filtro sea usable.\n\n\nstarwars_tbl &lt;- starwars |&gt;\n  select(-films, -vehicles, -starships) |&gt;   # columnas lista afuera\n  drop_na(height, mass) |&gt;                   # sin NA en lo que vamos a promediar\n  mutate(\n    across(where(is.character), \\(x) replace_na(x, \"desconocido\")),\n    es_humano = if_else(species == \"Human\", \"Sí\", \"No\"),\n    especie   = species |&gt; \n      fct_lump_n(n = 4, other_level = \"Otras\") |&gt; \n      as.character(),\n    imc       = round(mass / (height / 100)^2, 1)\n  ) |&gt;\n  select(name, height, mass, imc, sex, gender, homeworld, especie, es_humano)\n\nglimpse(starwars_tbl)\n\nRows: 59\nColumns: 9\n$ name      &lt;chr&gt; \"Luke Skywalker\", \"C-3PO\", \"R2-D2\", \"Darth Vader\", \"Leia Org…\n$ height    &lt;int&gt; 172, 167, 96, 202, 150, 178, 165, 97, 183, 182, 188, 228, 18…\n$ mass      &lt;dbl&gt; 77.0, 75.0, 32.0, 136.0, 49.0, 120.0, 75.0, 32.0, 84.0, 77.0…\n$ imc       &lt;dbl&gt; 26.0, 26.9, 34.7, 33.3, 21.8, 37.9, 27.5, 34.0, 25.1, 23.2, …\n$ sex       &lt;chr&gt; \"male\", \"none\", \"none\", \"male\", \"female\", \"male\", \"female\", …\n$ gender    &lt;chr&gt; \"masculine\", \"masculine\", \"masculine\", \"masculine\", \"feminin…\n$ homeworld &lt;chr&gt; \"Tatooine\", \"Tatooine\", \"Naboo\", \"Tatooine\", \"Alderaan\", \"Ta…\n$ especie   &lt;chr&gt; \"Human\", \"Droid\", \"Droid\", \"Human\", \"Human\", \"Human\", \"Human…\n$ es_humano &lt;chr&gt; \"Sí\", \"No\", \"No\", \"Sí\", \"Sí\", \"Sí\", \"Sí\", \"No\", \"Sí\", \"Sí\", …\n\n\n\n\n\n\n\n\nNote\n\n\n\nPerdimos filas al hacer drop_na(). Fijate cuántas quedaron con nrow(starwars_tbl) y comparalo con nrow(starwars). En un trabajo real, esa decisión hay que documentarla."
+  },
+  {
+    "objectID": "clases/10_crosstalk_kpiwidget.html#crosstalk-shareddata",
+    "href": "clases/10_crosstalk_kpiwidget.html#crosstalk-shareddata",
+    "title": "Crosstalk y KPI widgets en un tablero Quarto",
+    "section": "2. Crosstalk: SharedData",
+    "text": "2. Crosstalk: SharedData\nLa idea central: envolvemos el data frame en un objeto SharedData y se lo pasamos a todos los widgets que queremos conectar. Según la documentación, los widgets que reciben el mismo SharedData quedan vinculados y comparten su estado de filtro y de selección (Using Crosstalk).\n\nsd &lt;- SharedData$new(starwars_tbl, key = ~name)\n\nDos conceptos de la documentación que conviene tener presentes:\n\nClave (key): identificador único de cada fila. Crosstalk lo usa para saber qué filas están filtradas o seleccionadas. Si no la indicamos, usa los nombres de fila o el número de fila, y los números de fila son frágiles. Acá usamos name, que es único en esta base.\nGrupo (group): si dos objetos SharedData tienen el mismo group, quedan conectados entre sí. Es útil para subconjuntos de los mismos datos. No lo vamos a necesitar hoy porque usamos un solo objeto.\n\n\n# la clave tiene que ser única: este chequeo no debería devolver filas\nstarwars_tbl |&gt; count(name) |&gt; filter(n &gt; 1)"
+  },
+  {
+    "objectID": "clases/10_crosstalk_kpiwidget.html#filtros",
+    "href": "clases/10_crosstalk_kpiwidget.html#filtros",
+    "title": "Crosstalk y KPI widgets en un tablero Quarto",
+    "section": "3. Filtros",
+    "text": "3. Filtros\nLos filtros de crosstalk son tres funciones que reciben un id, una etiqueta, el SharedData y la columna (como fórmula, con ~):\n\nfilter_select(\"f_especie\", \"Especie\", sd, ~especie, multiple = TRUE)\n\n\nEspecie\n\n\n\n\n\n\nfilter_slider(\"f_altura\", \"Altura (cm)\", sd, ~height, width = \"100%\")\n\n\nAltura (cm)\n\n\n\n\nfilter_checkbox(\"f_sexo\", \"Sexo\", sd, ~sex, inline = TRUE)\n\n\nSexo\n\n\n\ndesconocido\n\n\n\nfemale\n\n\n\nhermaphroditic\n\n\n\nmale\n\n\n\nnone\n\n\n\n\n\n\nTodavía no filtran nada visible porque no hay otros widgets conectados. Los filtros se combinan por intersección: se muestran solo las filas que cumplen todos los filtros activos."
+  },
+  {
+    "objectID": "clases/10_crosstalk_kpiwidget.html#kpi-widgets",
+    "href": "clases/10_crosstalk_kpiwidget.html#kpi-widgets",
+    "title": "Crosstalk y KPI widgets en un tablero Quarto",
+    "section": "4. KPI widgets",
+    "text": "4. KPI widgets\nkpiwidget() calcula un indicador sobre una columna del SharedData y se recalcula cada vez que cambian los filtros. Según su documentación, solo funciona con objetos SharedData y ofrece estos indicadores: count, distinctCount, duplicates, sum, mean, min y max (sitio del paquete, manual en CRAN).\nLos argumentos que más vamos a usar:\n\n\n\n\n\n\n\nArgumento\nPara qué sirve\n\n\n\n\ndata\nEl objeto SharedData\n\n\ncolumn\nNombre de la columna (entre comillas)\n\n\nkpi\n\"mean\", \"sum\", \"count\", etc.\n\n\ndecimals, big_mark\nFormato del número\n\n\nprefix, suffix\nTexto antes o después del número (\"$ \", \" %\", \" cm\")\n\n\ncomparison, group1, group2\nModo comparación (\"share\" o \"ratio\") entre dos grupos\n\n\nselection\nFórmula para calcular el KPI solo sobre un subconjunto, por ejemplo ~ especie == \"Droid\"\n\n\n\n\nUna primera prueba, en esta misma página\nMové los filtros y mirá cómo cambian los números y la tabla. Los widgets funcionan en un documento html común, no hace falta un tablero.\n\nfilter_select(\"demo_especie\", \"Especie\", sd, ~especie, multiple = TRUE)\n\n\nEspecie\n\n\n\n\n\n\nfilter_slider(\"demo_altura\", \"Altura (cm)\", sd, ~height, width = \"100%\")\n\n\nAltura (cm)\n\n\n\n\nkpiwidget(sd, column = \"height\", kpi = \"mean\", decimals = 1, suffix = \" cm\", height = \"30px\")\n\n\n\n\nkpiwidget(sd, column = \"name\",   kpi = \"count\", height = \"30px\")\n\n\n\n\ndatatable(\n  sd,\n  rownames = FALSE,\n  options = list(pageLength = 5, dom = \"ftp\")\n)\n\n\n\n\n\n\n\nLos tres tipos de KPI del ejemplo 3\nEn el tablero de libros usamos tres KPIs. Acá están traducidos a Star Wars:\n\n# 1. Promedio de una variable numérica\nkpiwidget(\n  data     = sd,\n  kpi      = \"mean\",\n  column   = \"height\",\n  decimals = 1,\n  suffix   = \" cm\",\n  height   = \"28px\"\n)\n\n# 2. Suma o conteo\nkpiwidget(\n  data   = sd,\n  kpi    = \"count\",\n  column = \"name\",\n  height = \"28px\"\n)\n\n# 3. Porcentaje: qué parte de lo filtrado es humana\nkpiwidget(\n  data       = sd,\n  column     = \"es_humano\",\n  kpi        = \"count\",\n  comparison = \"share\",\n  group1     = ~ es_humano == \"Sí\",\n  decimals   = 1,\n  suffix     = \" %\",\n  height     = \"28px\"\n)\n\nEn el tercero, group1 define el grupo del numerador. Como no indicamos group2, la documentación dice que en modo \"share\" el denominador son todas las filas que quedan después de filtrar.\n\n\nControl de calidad: ¿el KPI da lo mismo que dplyr?\nCuando armamos un KPI, siempre hay que chequear el número contra un cálculo conocido. Con los filtros sin tocar, los valores del tablero tienen que coincidir con esto:\n\nstarwars_tbl |&gt;\n  summarise(\n    altura_promedio = mean(height),\n    peso_promedio   = mean(mass),\n    personajes      = n(),\n    pct_humanos     = mean(es_humano == \"Sí\") * 100\n  )\n\n\n  \n\n\n\nY para comparar con lo que muestra el tablero cuando filtramos, por ejemplo, una especie:\n\nstarwars_tbl |&gt;\n  filter(especie == \"Droid\") |&gt;\n  summarise(altura_promedio = mean(height), personajes = n())\n\n\n  \n\n\n\n\n\n\n\n\n\nTip\n\n\n\nFijate en el peso promedio: Jabba the Hutt pesa 1358 kg y arrastra el promedio hacia arriba. Un KPI de media sobre una variable con valores extremos puede engañar. Si pasa algo así en un tablero real, conviene mostrar también la mediana en un gráfico (un boxplot, como en el ejemplo 3) o aclarar el outlier."
+  },
+  {
+    "objectID": "clases/10_crosstalk_kpiwidget.html#armar-el-tablero",
+    "href": "clases/10_crosstalk_kpiwidget.html#armar-el-tablero",
+    "title": "Crosstalk y KPI widgets en un tablero Quarto",
+    "section": "5. Armar el tablero",
+    "text": "5. Armar el tablero\nAhora juntamos todo en un Quarto Dashboard con la misma estructura que el ejemplo 3 del taller:\nbarra lateral (sidebar)  → filtros\nfila 1                   → 3 value boxes con kpiwidget\nfila 2                   → tabla (DT) y gráfico de dispersión (plotly)\nfila 3                   → gráficos de barras y boxplot (plotly)\nEl tablero completo está en el archivo tablero_starwars_crosstalk.qmd, que acompaña a esta clase. Los puntos clave son:\n\nUn único SharedData (sd) que usan todos los filtros, KPIs, la tabla y los gráficos. Esa es la forma de conectarlos.\nKPIs dentro de value boxes: el chunk lleva #| content: valuebox y los metadatos (title, icon, color), y adentro va la llamada a kpiwidget(). Más detalle en la documentación de Quarto Dashboards.\nTabla con datatable(sd, ...) y gráficos con plot_ly(sd, ...): se pasa el SharedData en lugar del data frame.\nhighlight() en el gráfico de dispersión, para que la selección con el mouse se marque también en los otros puntos.\n\nUn fragmento para ver la forma:\n```{r}\n#| content: valuebox\n#| title: \"Altura promedio\"\n#| icon: \"rulers\"\n#| color: \"#32a852\"\n#| expandable: false\n\nkpiwidget(\n  data     = sd,\n  kpi      = \"mean\",\n  column   = \"height\",\n  decimals = 1,\n  suffix   = \" cm\",\n  height   = \"28px\"\n)\n```"
+  },
+  {
+    "objectID": "clases/10_crosstalk_kpiwidget.html#qué-puede-y-qué-no-puede-hacer",
+    "href": "clases/10_crosstalk_kpiwidget.html#qué-puede-y-qué-no-puede-hacer",
+    "title": "Crosstalk y KPI widgets en un tablero Quarto",
+    "section": "6. Qué puede y qué no puede hacer",
+    "text": "6. Qué puede y qué no puede hacer\nSegún la documentación de crosstalk:\n\nFunciona sin Shiny: produce html estático que podemos compartir como un archivo.\nFunciona con vistas de puntos individuales (tablas, dispersión, mapas), no con agregados como histogramas.\nTodos los datos viajan al navegador, así que no sirve para bases muy grandes.\nNo son un montón pero estos son algunos de los widgets compatibles: lista oficial.\n\nPor eso conviene que la base ya venga resumida y liviana. Si necesitamos algo más pesado o con cálculos en el servidor, el paso siguiente es Shiny.\n\n\n\n\n\n\nWarning\n\n\n\nLos gráficos de ggplot2 no reaccionan a los filtros. Un ggplot() es una imagen, no un htmlwidget con SharedData. Todo lo que queramos que se mueva con los filtros tiene que ser un widget compatible (plot_ly, datatable, leaflet, etc.).\nSi queres forzarlo podemos llegar a probar envolver ggplot en ggplotly pero no es lo más recomendable."
+  },
+  {
+    "objectID": "clases/10_crosstalk_kpiwidget.html#ejercicios",
+    "href": "clases/10_crosstalk_kpiwidget.html#ejercicios",
+    "title": "Crosstalk y KPI widgets en un tablero Quarto",
+    "section": "Ejercicios",
+    "text": "Ejercicios\n\nAgregá un cuarto KPI: peso máximo (kpi = \"max\", columna mass, sufijo \" kg\") y verificalo con summarise().\nAgregá un filtro por gender y un KPI de cantidad de mundos distintos (kpi = \"distinctCount\", columna homeworld). ¿Qué pasa con ese número cuando filtrás por especie?\nCambiá el KPI de porcentaje: en lugar de humanos, calculá el porcentaje de personajes con IMC mayor a 25. Primero creá la columna imc_alto (\"Sí\"/\"No\") en la preparación de datos con mutate().\nUsá el argumento selection en un KPI fijo: la altura promedio solo de los droides, que no cambie con el filtro de especie. Fijate cómo se comporta con el resto de los filtros.\nReemplazá el dataset por uno propio de tu trabajo (chico, sin datos sensibles) y armá un tablero con un filtro, dos KPIs y una tabla."
+  },
+  {
+    "objectID": "clases/10_crosstalk_kpiwidget.html#fuentes",
+    "href": "clases/10_crosstalk_kpiwidget.html#fuentes",
+    "title": "Crosstalk y KPI widgets en un tablero Quarto",
+    "section": "Fuentes",
+    "text": "Fuentes\n\nCrosstalk: https://rstudio.github.io/crosstalk/ y https://rstudio.github.io/crosstalk/using.html\nkpiwidget: https://arnold-kakas.github.io/kpiwidget/ y https://CRAN.R-project.org/package=kpiwidget\nTaller LatinR 2025, ejemplo 3: https://github.com/BetsyCohen/LatinR-Quarto-dashboard"
+  },
+  {
+    "objectID": "clases/tablero_starwars_crosstalk.html",
+    "href": "clases/tablero_starwars_crosstalk.html",
+    "title": "Tablero Star Wars",
+    "section": "",
+    "text": "filter_select(\"filtro_especie\", \"Especie\", sd, ~especie, multiple = TRUE)\n\n\nEspecie\n\n\n\n\n\n\n\n\n\nfilter_slider(\"filtro_altura\", \"Altura (cm)\", sd, ~height, width = \"100%\")\n\n\nAltura (cm)\n\n\n\n\n\n\n\nfilter_checkbox(\"filtro_sexo\", \"Sexo\", sd, ~sex, inline = TRUE)\n\n\nSexo\n\n\n\ndesconocido\n\n\n\nfemale\n\n\n\nhermaphroditic\n\n\n\nmale\n\n\n\nnone"
+  },
+  {
+    "objectID": "clases/tablero_starwars_crosstalk.html#filters",
+    "href": "clases/tablero_starwars_crosstalk.html#filters",
+    "title": "Tablero Star Wars",
+    "section": "",
+    "text": "filter_select(\"filtro_especie\", \"Especie\", sd, ~especie, multiple = TRUE)\n\n\nEspecie\n\n\n\n\n\n\n\n\n\nfilter_slider(\"filtro_altura\", \"Altura (cm)\", sd, ~height, width = \"100%\")\n\n\nAltura (cm)\n\n\n\n\n\n\n\nfilter_checkbox(\"filtro_sexo\", \"Sexo\", sd, ~sex, inline = TRUE)\n\n\nSexo\n\n\n\ndesconocido\n\n\n\nfemale\n\n\n\nhermaphroditic\n\n\n\nmale\n\n\n\nnone"
+  },
+  {
+    "objectID": "clases/tablero_starwars_crosstalk.html#columna-cuerpo",
+    "href": "clases/tablero_starwars_crosstalk.html#columna-cuerpo",
+    "title": "Tablero Star Wars",
+    "section": "Columna cuerpo",
+    "text": "Columna cuerpo\n\nFila de KPIs\n\nkpiwidget(\n  data     = sd,\n  kpi      = \"mean\",\n  column   = \"height\",\n  decimals = 1,\n  suffix   = \" cm\",\n  height   = \"28px\"\n)\n\n\n\n\n\n\nkpiwidget(\n  data     = sd,\n  kpi      = \"mean\",\n  column   = \"mass\",\n  decimals = 1,\n  suffix   = \" kg\",\n  height   = \"28px\"\n)\n\n\n\n\n\n\nkpiwidget(\n  data       = sd,\n  column     = \"es_humano\",\n  kpi        = \"count\",\n  comparison = \"share\",\n  group1     = ~ es_humano == \"Sí\",\n  decimals   = 1,\n  suffix     = \" %\",\n  height     = \"28px\"\n)\n\n\n\n\n\n\n\nFila tabla y dispersión\n\ndatatable(\n  sd,\n  options = list(\n    pageLength = 10,\n    dom = \"ftp\",   # filtro arriba (f), tabla (t) y paginación (p)\n    language = list(\n      searchPlaceholder = \"Buscar...\",\n      search = \"\"\n    )\n  ),\n  class = \"table table-striped table-hover table-sm\",\n  filter = \"none\",\n  rownames = FALSE,\n  colnames = c(\"Nombre\", \"Altura\", \"Peso\", \"IMC\", \"Sexo\", \"Género\",\n               \"Mundo\", \"Especie\", \"Humano\")\n)\n\n\n\n\n\n\nplot_ly(\n  data   = sd,\n  x      = ~height,\n  y      = ~mass,\n  color  = ~sex,\n  colors = colores,\n  text   = ~name,\n  type   = \"scatter\",\n  mode   = \"markers\"\n) |&gt;\n  highlight(on = \"plotly_selected\", off = \"plotly_deselect\") |&gt;\n  layout(\n    xaxis = list(title = \"Altura (cm)\"),\n    yaxis = list(title = \"Peso (kg)\")\n  )\n\n\n\n\n\n\n\nFila de gráficos\n\nplot_ly(\n  data = sd,\n  x    = ~sex,\n  y    = ~height,\n  type = \"bar\",\n  transforms = list(list(\n    type = \"aggregate\",\n    groups = ~sex,\n    aggregations = list(\n      list(target = \"y\", func = \"avg\", enabled = TRUE)\n    )\n  )),\n  marker = list(color = unname(colores)),\n  showlegend = FALSE\n) |&gt;\n  layout(\n    xaxis = list(title = \"\"),\n    yaxis = list(title = \"Altura promedio (cm)\")\n  )\n\n\n\n\n\n\nplot_ly(\n  data  = sd,\n  x     = ~especie,\n  y     = ~mass,\n  color = ~especie,\n  type  = \"box\",\n  boxpoints = \"outliers\",\n  showlegend = FALSE\n) |&gt;\n  layout(\n    xaxis = list(title = \"\"),\n    yaxis = list(title = \"Peso (kg)\")\n  )"
   }
 ]
